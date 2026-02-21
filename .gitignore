@@ -1,0 +1,12 @@
+# Environment variables (never commit API keys)
+.env
+.env.local
+.env.*.local
+
+# Firebase
+functions/node_modules/
+
+# OS
+.DS_Store
+Thumbs.db
+.vercel
