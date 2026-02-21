@@ -89,7 +89,9 @@
     bgColor: "passport_bg_color",
   };
 
-  const REMOVE_BG_URL = "http://localhost:3000/remove-bg";
+  const REMOVE_BG_URL = (typeof window !== "undefined" && window.REMOVE_BG_SERVER && String(window.REMOVE_BG_SERVER).trim())
+    ? String(window.REMOVE_BG_SERVER).trim().replace(/\/$/, "") + "/remove-bg"
+    : "http://localhost:3000/remove-bg";
 
   // Face detection fallback mode:
   // - "mediapipe" (default)
@@ -291,7 +293,10 @@
       applySubtleEnhancements(pctx, PHOTO_PX.w, PHOTO_PX.h);
       afterProcessSuccess({ note: "Background applied (local)." });
     } catch (e) {
-      const msg = String(e?.message || e || "Unknown error");
+      let msg = String(e?.message || e || "Unknown error");
+      if (msg.toLowerCase().includes("load failed") || msg.toLowerCase().includes("failed to fetch")) {
+        msg = "Cannot reach local server. Use the app on the same PC where the server runs (cd server && npm start). It does not work from GitHub Pages or phone.";
+      }
       setValidation("Background removal failed: " + msg, "bad");
       setStatus("Blocked", "bad");
     }
